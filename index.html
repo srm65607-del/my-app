@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>দৈনিক হিসাব</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--surface:#ffffff;--ink:#3a2a20;--muted:#9a8878;--line:#efe4d5;--brand:#b08968;--lie:#a86a4a;--gali:#bf8f5f;--sin:#a58468;--good:#b5976b;--btnink:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root[data-theme="auto-dark"]{--bg:#1d1511;--surface:#2a1f19;--ink:#f3e9df;--muted:#b7a394;--line:#3d2e25;--brand:#d49266;--lie:#ec8a74;--gali:#e8ab55;--sin:#c795b6;--good:#9cc274;--btnink:#1d1511;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1520;--surface:#151e2c;--ink:#e8eef5;--muted:#8d9bb0;--line:#243044;--brand:#2bb58a;--lie:#f08a7a;--gali:#f2b04a;--sin:#a5b0ee;--good:#34c79b;--btnink:#0b1220;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri","Noto Sans Bengali","Kalpurush",system-ui,sans-serif;line-height:1.5}
+main{max-width:480px;margin:0 auto;padding:14px 14px 40px}
+.hero{position:relative;background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:22px;padding:16px 14px 14px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.brand svg{width:40px;height:40px;flex:none}
+.brand b{font-size:19px;font-weight:700}
+.date{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.date h1{font-size:18px;font-weight:600;margin:0;text-align:center;flex:1;line-height:1.3}
+.date small{display:block;font-size:13px;font-weight:400;opacity:.8}
+.nav{width:42px;height:42px;border-radius:50%;border:none;background:var(--line);color:var(--ink);font-size:20px;cursor:pointer}
+.nav:disabled{opacity:.3;cursor:default}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.cnt{background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:18px;padding:12px 12px 12px;text-align:center}
+.cnt .label{font-size:15px;font-weight:600;color:var(--ink)}
+.cnt .num{font-size:44px;font-weight:700;line-height:1.15;margin:2px 0 8px;color:var(--c);font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px}
+.btn{flex:1;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:24px;font-family:inherit;cursor:pointer}
+.btn.plus{flex:1.6;border:none;background:var(--c);color:var(--btnink);font-weight:600}
+.btn:active{transform:scale(.95)}
+.c-lie{--c:var(--lie)} .c-gali{--c:var(--gali)} .c-sin{--c:var(--sin)} .c-good{--c:var(--good)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.ph b{font-size:16px} .ph span{font-size:14px;color:var(--muted)}
+.prayers{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pr{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:10px 0;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.pr[aria-pressed="true"]{background:var(--brand);color:var(--btnink);border-color:var(--brand)}
+.pr i{display:block;font-style:normal;font-size:15px;height:20px}
+h2{font-size:15px;margin:22px 0 8px;font-weight:700}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:380px}
+th,td{padding:8px 5px;text-align:center;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--muted);font-size:13px}
+td:first-child,th:first-child{text-align:left}
+tr.today td{font-weight:700;color:var(--brand)}
+.foot{font-size:12.5px;color:var(--muted);margin-top:16px}
+.menu{max-height:70vh;overflow:auto;position:absolute;right:12px;top:60px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;min-width:180px;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.menu[hidden]{display:none}
+.menu button{display:flex;justify-content:space-between;width:100%;border:none;background:none;color:var(--ink);font-family:inherit;font-size:15px;padding:12px;border-radius:10px;cursor:pointer;text-align:left}
+.menu button[aria-checked="true"]{background:var(--line);font-weight:600}
+.menu button[aria-checked="true"]::after{content:"✓"}
+.mh{font-size:12px;color:var(--muted);padding:8px 12px 2px}
+.grid[data-layout="list"]{grid-template-columns:1fr}
+.grid[data-layout="list"] .cnt{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;text-align:left;border-top:1px solid var(--line);border-left:5px solid var(--c);padding:10px 12px}
+.grid[data-layout="list"] .cnt .num{font-size:30px;margin:0;min-width:44px;text-align:center}
+.grid[data-layout="list"] .cnt .row{width:132px}
+.grid[data-layout="list"] .btn{height:42px}
+.cnt[data-lv="y"]{background:#fcd34d;box-shadow:0 0 0 2px #e6b800}
+.cnt[data-lv="r"]{background:#f87171;box-shadow:0 0 0 2px #dc2626}
+.cnt[data-lv="lg"]{background:#86efac;box-shadow:0 0 0 2px #4ade80}
+.cnt[data-lv="g"]{background:#22c55e;box-shadow:0 0 0 2px #15803d}
+.cnt[data-lv] .label,.cnt[data-lv] .num{color:#2b1d14}
+.cnt[data-lv] .btn{background:rgba(255,255,255,.6);color:#2b1d14;border-color:rgba(43,29,20,.2)}
+.cnt[data-lv] .btn.plus{background:#2b1d14;color:#fff}
+.warn{display:none}
+.cnt[data-lv="r"] .warn{display:block;grid-column:1/-1;margin-top:10px;padding-top:8px;border-top:1px dashed rgba(43,29,20,.4);color:#2b1d14;font-size:13px;line-height:1.5;text-align:center}
+.warn b{display:block;font-size:15px;margin-bottom:2px}
+.tip{display:none}
+.cnt[data-lv="y"] .tip{display:block;grid-column:1/-1;margin-top:10px;padding-top:8px;border-top:1px dashed rgba(43,29,20,.4);color:#2b1d14;font-size:13px;line-height:1.5;text-align:center}
+.tip b{display:block;font-size:15px;margin-bottom:2px}
+.pride{display:none;grid-column:1/-1;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);color:var(--ink);font-size:13px;line-height:1.5;text-align:center}
+.pride span{display:none}
+.cnt[data-pd] .pride{display:block}
+.cnt[data-pd="1"] .p1,.cnt[data-pd="2"] .p2,.cnt[data-pd="3"] .p3{display:block}
+.cnt[data-lv] .pride{border-top-color:rgba(43,29,20,.4);color:#2b1d14}
+.pride b{display:block;font-size:15px;margin-bottom:2px}
+.wn{display:none;grid-column:1/-1;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);color:var(--ink);font-size:13px;line-height:1.5;text-align:center}
+.cnt[data-w="1"] .wn{display:block}
+.wn b{display:block;font-size:15px;margin-bottom:2px}
+.streaks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st{border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.st b{display:block;font-size:26px;color:var(--brand);line-height:1.2}
+.st span{font-size:13px;color:var(--muted)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.chip{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font-family:inherit;font-size:13px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--brand);color:var(--btnink);border-color:var(--brand)}
+.tas{display:block;margin:8px auto 0;width:150px;height:150px;border-radius:50%;border:6px solid var(--line);background:var(--bg);color:var(--brand);font-family:inherit;font-size:44px;font-weight:700;cursor:pointer}
+.tas:active{transform:scale(.96)}
+textarea{width:100%;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:15px;padding:10px;resize:vertical}
+#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+#lock[hidden]{display:none}
+.lbox{width:100%;max-width:300px;text-align:center}
+.lbox b{font-size:18px;display:block;margin-bottom:14px}
+#dots{display:flex;justify-content:center;gap:14px;margin-bottom:22px}
+#dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--brand)}
+#dots i.on{background:var(--brand)}
+#keys{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#keys button{height:64px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:inherit;font-size:24px;cursor:pointer}
+#keys button:active{background:var(--line)}
+.lcancel{margin-top:16px;background:none;border:none;color:var(--muted);font-family:inherit;font-size:15px;cursor:pointer}
+.reasonbtn{display:block;width:100%;margin:0 0 12px;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--surface);color:var(--brand);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+#modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+#modal[hidden]{display:none}
+.mbox{background:var(--surface);color:var(--ink);width:100%;max-width:480px;max-height:85vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.mt{display:block;font-size:17px;margin-bottom:10px}
+.mhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.mhd .mt{margin:0}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.mrow .lcancel{margin:0}
+.msave{border:none;border-radius:14px;background:var(--brand);color:var(--btnink);font-family:inherit;font-size:16px;font-weight:600;padding:12px 28px;cursor:pointer}
+.ri{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px}
+.rh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rh small{color:var(--muted);font-size:12.5px;flex:1}
+.tag{font-size:12px;padding:2px 10px;border-radius:999px;color:#2b1d14}
+.t-lie{background:#f5b5ab}.t-gali{background:#f7d08a}.t-sin{background:#cfc6f0}.t-old{background:var(--line)}
+.rdel{border:none;background:none;color:var(--muted);font-family:inherit;font-size:12.5px;cursor:pointer;text-decoration:underline}
+.ri p{margin:6px 0 0;font-size:15px;white-space:pre-wrap;word-break:break-word}
+.empty{color:var(--muted);text-align:center;padding:24px 0;font-size:14px}
+#rpage{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto}
+#rpage[hidden]{display:none}
+.rwrap{max-width:480px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(30px + env(safe-area-inset-bottom,0px))}
+.rtop{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.rtop b{font-size:19px}
+.rbox{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:18px;padding:16px;margin-bottom:10px;font-family:inherit;color:var(--ink);cursor:pointer}
+.rbox b{font-size:18px;display:block}
+.rbox small{display:block;color:var(--muted);font-size:13px}
+.rbox span{font-size:32px;font-weight:700;color:var(--c)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:45;max-width:92vw;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;display:flex;gap:12px;align-items:center;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#toast[hidden]{display:none}
+#toast button{border:none;background:none;color:inherit;font-family:inherit;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;white-space:nowrap}
+.tline{font-size:15px;font-weight:600;color:var(--brand);margin:-2px 0 8px}
+td small{display:block;font-size:11.5px;font-weight:400;color:var(--muted)}
+.rt td,.rt th{text-align:left;vertical-align:top}
+.rt td[rowspan]{white-space:nowrap;padding-right:10px}
+.rt td b{display:block;font-size:14px}
+button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <div class="brand">
+      <svg viewBox="0 0 512 512" aria-hidden="true"><defs><mask id="cut"><rect width="512" height="512" fill="#fff"/><circle cx="306" cy="226" r="116" fill="#000"/></mask></defs><rect width="512" height="512" rx="112" style="fill:var(--line)"/><circle cx="236" cy="262" r="136" style="fill:var(--brand)" mask="url(#cut)"/><path d="M286 270 L318 304 L384 226" fill="none" style="stroke:var(--ink)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <b>দৈনিক হিসাব</b>
+      <button class="nav" id="menuBtn" style="margin-left:auto;font-size:22px" aria-label="মেনু" aria-haspopup="true" aria-expanded="false">⋮</button>
+      <div class="menu" id="menu" role="menu" hidden><div class="mh">থিম</div><button role="menuitemradio" data-t="light">হালকা</button><button role="menuitemradio" data-t="dark">গাঢ় (ডার্ক)</button><div class="mh">লেআউট</div><button role="menuitemradio" data-l="cards">কার্ড</button><button role="menuitemradio" data-l="list">তালিকা</button><div class="mh">নিরাপত্তা</div><button data-a="pin-set">পিন সেট / বদলান</button><button data-a="lock-now">এখনই লক করুন</button><button data-a="pin-off">পিন বন্ধ করুন</button></div>
+    </div>
+    <div class="date">
+      <button class="nav" id="prev" aria-label="আগের দিন">‹</button>
+      <h1 id="title"></h1>
+      <button class="nav" id="next" aria-label="পরের দিন">›</button>
+    </div>
+  </div>
+
+  <div class="grid" id="grid" data-layout="cards">
+    <div class="cnt c-lie"><div class="label">মিথ্যা কথা</div><div class="num" id="n-lie">০</div><div class="row"><button class="btn plus" data-k="lie" data-d="1" aria-label="বাড়াও">+</button></div></div>
+    <div class="cnt c-gali"><div class="label">গালি</div><div class="num" id="n-gali">০</div><div class="row"><button class="btn plus" data-k="gali" data-d="1" aria-label="বাড়াও">+</button></div></div>
+    <div class="cnt c-sin"><div class="label">গুনাহ</div><div class="num" id="n-sin">০</div><div class="row"><button class="btn plus" data-k="sin" data-d="1" aria-label="বাড়াও">+</button></div></div>
+    <div class="cnt c-good"><div class="label">সওয়াবের কাজ</div><div class="num" id="n-good">০</div><div class="row"><button class="btn plus" data-k="good" data-d="1" aria-label="বাড়াও">+</button></div></div>
+  </div>
+
+  <button class="reasonbtn" id="showReasons">মিথ্যা, গালি, গুনাহর কারণগুলো দেখুন</button>
+
+  <div class="card">
+    <div class="ph"><b>নামাজ</b><span id="pcount"></span></div>
+    <div class="prayers" id="prayers"></div>
+  </div>
+
+  <div class="card"><div class="ph"><b>টানা দিন (স্ট্রিক)</b></div><div class="streaks" id="streaks"></div></div>
+
+  <div class="card"><div class="ph"><b>তাসবিহ</b><span id="zt"></span></div><div class="chips" id="zchips"></div><button class="tas" id="tas">০</button><div class="row" style="margin-top:10px"><button class="btn" id="zreset" style="font-size:14px;height:40px">এই জিকির রিসেট</button></div></div>
+
+  <h2>গত ৭ দিন</h2>
+  <div class="tline" id="tline"></div>
+  <div class="card wrap" style="padding:6px 10px">
+    <table>
+      <thead><tr><th>দিন</th><th>মিথ্যা</th><th>গালি</th><th>গুনাহ</th><th>সওয়াব</th><th>নামাজ</th></tr></thead>
+      <tbody id="hist"></tbody>
+    </table>
+  </div>
+  <p class="foot" style="text-align:center;font-size:11px">Developed by Samiul Haque</p>
+</main>
+<div id="rpage" hidden><div class="rwrap"><div class="rtop"><button class="nav" id="rBack" aria-label="পেছনে">‹</button><b id="rTitle"></b></div><div id="rBoxes"></div><div id="rList" hidden><div id="rItems"></div></div></div></div>
+<div id="modal" hidden><div class="mbox"><div id="mAsk"><b id="mTitle" class="mt"></b><textarea id="mText" rows="4" placeholder="কারণটা সংক্ষেপে লিখুন…"></textarea><div class="mrow"><button class="lcancel" id="mSkip">এড়িয়ে যান</button><button class="msave" id="mSave">সাবমিট</button></div></div></div></div>
+<div id="toast" hidden><span id="tmsg"></span><button id="tundo"></button></div>
+<div id="lock" hidden><div class="lbox"><b id="lt"></b><div id="dots"></div><div id="keys"></div><button class="lcancel" id="lc" hidden>বাতিল</button></div></div>
+
+<script>
+(function(){
+  var PR=["ফজর","যোহর","আসর","মাগরিব","এশা"];
+  var KEY="hisab-v1";
+  var store={};
+  try{var raw=localStorage.getItem(KEY); if(raw) store=JSON.parse(raw)||{};}catch(e){store={};}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+  function bn(n){return Number(n).toLocaleString("bn-BD",{useGrouping:false});}
+  function ds(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x;}
+  var today=new Date(); today.setHours(12,0,0,0);
+  var cur=new Date(today);
+  function norm(r){r=r||{};return {lie:r.lie||0,gali:r.gali||0,sin:r.sin||0,good:r.good||0,p:(r.p&&r.p.length===5)?r.p:[0,0,0,0,0],z:(r.z&&typeof r.z==="object")?r.z:{},n:(typeof r.n==="string")?r.n:"",nl:Array.isArray(r.nl)?r.nl:[]};}
+  function get(d){var k=ds(d);store[k]=norm(store[k]);return store[k];}
+  function peek(d){return norm(store[ds(d)]);}
+  function sum(p){return p.reduce(function(a,b){return a+b;},0);}
+
+  var prWrap=document.getElementById("prayers");
+  PR.forEach(function(name,i){
+    var b=document.createElement("button");
+    b.className="pr";b.setAttribute("aria-pressed","false");
+    b.innerHTML="<i></i>"+name;
+    b.addEventListener("click",function(){var r=get(cur);r.p[i]=r.p[i]?0:1;save();render();});
+    prWrap.appendChild(b);
+  });
+
+  document.querySelectorAll(".btn[data-k]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var r=get(cur),k=b.dataset.k;
+      if(Number(b.dataset.d)<0)return;r[k]=r[k]+1;
+      save();render();
+    });
+  });
+  document.getElementById("prev").addEventListener("click",function(){cur.setDate(cur.getDate()-1);render();});
+  document.getElementById("next").addEventListener("click",function(){if(ds(cur)<ds(today)){cur.setDate(cur.getDate()+1);render();}});
+
+  function render(){
+    var r=peek(cur),isToday=ds(cur)===ds(today);
+    var t=cur.toLocaleDateString("bn-BD",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    document.getElementById("title").innerHTML=isToday?"আজ<small>"+t+"</small>":t;
+    document.getElementById("next").disabled=isToday;
+    ["lie","gali","sin","good"].forEach(function(k){
+      document.getElementById("n-"+k).textContent=bn(r[k]);
+      var el=document.querySelector(".c-"+k),v=r[k],lv="";
+      if(k==="good"){lv=v>=5?"g":(v>=3?"lg":"");}else{lv=v>=5?"r":(v>=3?"y":"");}
+      if(lv)el.setAttribute("data-lv",lv);else el.removeAttribute("data-lv");
+      if(k==="good"){var pl=v>=5?"3":(v>=3?"2":(v>=1?"1":""));if(pl)el.setAttribute("data-pd",pl);else el.removeAttribute("data-pd");}
+      if(k!=="good"){if(v>=1&&v<=2)el.setAttribute("data-w","1");else el.removeAttribute("data-w");}
+    });
+    var btns=prWrap.children;
+    for(var i=0;i<5;i++){btns[i].setAttribute("aria-pressed",r.p[i]?"true":"false");btns[i].firstChild.textContent=r.p[i]?"✓":"";}
+    document.getElementById("pcount").textContent=bn(sum(r.p))+"/৫ ওয়াক্ত";
+    var h="";
+    for(var j=0;j<7;j++){
+      var d=new Date(today);d.setDate(d.getDate()-j);
+      var x=peek(d);
+      var wd=d.toLocaleDateString("bn-BD",{weekday:"long"}),dm=d.toLocaleDateString("bn-BD",{day:"numeric",month:"long"});var nm=(j===0?"আজ":wd)+"<small>"+(j===0?wd+", ":"")+dm+"</small>";
+      h+="<tr"+(j===0?' class="today"':"")+"><td>"+nm+"</td><td>"+bn(x.lie)+"</td><td>"+bn(x.gali)+"</td><td>"+bn(x.sin)+"</td><td>"+bn(x.good)+"</td><td>"+bn(sum(x.p))+"/৫</td></tr>";
+    }
+    document.getElementById("hist").innerHTML=h;
+    document.getElementById("tline").textContent="আজ: "+today.toLocaleDateString("bn-BD",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    extras();
+  }
+  function extras(){drawStreaks();drawZ();}
+
+  /* streaks */
+  function streak(test,pos){var n=0,d=new Date(today);
+    for(var i=0;i<400;i++){var rec=store[ds(d)],ok=!!rec&&test(norm(rec));
+      if(ok)n++;else if(i===0){if(rec&&!pos)break;}else break;
+      d.setDate(d.getDate()-1);}
+    return n;}
+  var ST=[['পূর্ণ নামাজ',function(r){return sum(r.p)===5;},true],['মিথ্যা-মুক্ত',function(r){return r.lie===0;},false],['গালি-মুক্ত',function(r){return r.gali===0;},false],['গুনাহ-মুক্ত',function(r){return r.sin===0;},false]];
+  function drawStreaks(){document.getElementById('streaks').innerHTML=ST.map(function(s){return '<div class="st"><b>'+bn(streak(s[1],s[2]))+'</b><span>'+s[0]+' · দিন</span></div>';}).join('');}
+
+  /* tasbih */
+  var ZN=['সুবহানাল্লাহ','আলহামদুলিল্লাহ','আল্লাহু আকবার','আস্তাগফিরুল্লাহ','লা ইলাহা ইল্লাল্লাহ'],zi=0;
+  var zc=document.getElementById('zchips'),tas=document.getElementById('tas');
+  ZN.forEach(function(n,i){var b=document.createElement('button');b.className='chip';b.textContent=n;b.addEventListener('click',function(){zi=i;drawZ();});zc.appendChild(b);});
+  tas.addEventListener('click',function(){var r=get(cur),k=ZN[zi];r.z[k]=(r.z[k]||0)+1;save();if(navigator.vibrate&&r.z[k]%33===0){try{navigator.vibrate(60);}catch(e){}}drawZ();});
+  document.getElementById('zreset').addEventListener('click',function(){var r=get(cur);r.z[ZN[zi]]=0;save();drawZ();});
+  function drawZ(){var r=peek(cur),c=r.z[ZN[zi]]||0,t=0;for(var k in r.z)t+=r.z[k];
+    tas.textContent=bn(c);
+    Array.prototype.forEach.call(zc.children,function(b,i){b.setAttribute('aria-pressed',i===zi?'true':'false');});
+    document.getElementById('zt').textContent='মোট '+bn(t);}
+
+  /* reasons */
+  var md=document.getElementById('modal'),mText=document.getElementById('mText'),mTitle=document.getElementById('mTitle');
+  var askKind='',askDay='';
+  function getK(k){store[k]=norm(store[k]);return store[k];}
+  var KL={lie:'মিথ্যা',gali:'গালি',sin:'গুনাহ'},KQ={lie:'কেন মিথ্যা বললাম?',gali:'কেন গালি দিলাম?',sin:'কেন গুনাহ করলাম?'},KT={lie:'মিথ্যার কারণগুলো',gali:'গালির কারণগুলো',sin:'গুনাহর কারণগুলো'};
+  function closeModal(){md.hidden=true;}
+  function openAsk(k){askKind=k;askDay=ds(cur);mTitle.textContent=KQ[k];mText.value='';md.hidden=false;setTimeout(function(){try{mText.focus();}catch(e){}},60);}
+  document.querySelectorAll('.btn.plus[data-k]').forEach(function(b){b.addEventListener('click',function(){if(b.dataset.k!=='good')openAsk(b.dataset.k);});});
+  document.getElementById('mSave').addEventListener('click',function(){var t=mText.value.trim();if(!t){mText.focus();return;}var ts=Date.now();getK(askDay||ds(cur)).nl.push({k:askKind,t:t,ts:ts});if(lastTap&&lastTap.k===askKind)lastTap.ts=ts;save();closeModal();render();});
+  document.getElementById('mSkip').addEventListener('click',closeModal);
+  md.addEventListener('click',function(e){if(e.target===md)closeModal();});
+
+  /* undo last tap */
+  var lastTap=null,tTimer=null,tLeft=0;
+  var KA={lie:'মিথ্যা',gali:'গালি',sin:'গুনাহ',good:'সওয়াবের কাজ'};
+  var toast=document.getElementById('toast'),tmsg=document.getElementById('tmsg'),tundo=document.getElementById('tundo');
+  function drawT(){tundo.textContent='ভুল ট্যাপ, বাতিল ('+bn(tLeft)+')';}
+  function hideToast(){toast.hidden=true;clearInterval(tTimer);lastTap=null;}
+  function markTap(k){lastTap={k:k,day:ds(cur),ts:0};tLeft=10;tmsg.textContent=KA[k]+' +১ যোগ হয়েছে';drawT();toast.hidden=false;clearInterval(tTimer);tTimer=setInterval(function(){tLeft--;if(tLeft<=0)hideToast();else drawT();},1000);}
+  document.querySelectorAll('.btn.plus[data-k]').forEach(function(b){b.addEventListener('click',function(){markTap(b.dataset.k);});});
+  tundo.addEventListener('click',function(){
+    var lt=lastTap;if(!lt)return;
+    var r=store[lt.day];
+    if(r){r[lt.k]=Math.max(0,(r[lt.k]||0)-1);if(lt.ts&&Array.isArray(r.nl))r.nl=r.nl.filter(function(e){return e.ts!==lt.ts;});save();}
+    closeModal();hideToast();render();
+  });
+
+  /* reasons page */
+  var rp=document.getElementById('rpage'),rBoxes=document.getElementById('rBoxes'),rList=document.getElementById('rList'),rItems=document.getElementById('rItems'),rTitle=document.getElementById('rTitle');
+  function entriesOf(k){var out=[];Object.keys(store).forEach(function(day){var r=norm(store[day]);r.nl.forEach(function(e,i){if(e.k===k)out.push({day:day,i:i,ts:e.ts||0,t:e.t});});});out.sort(function(a,b){return a.day<b.day?1:(a.day>b.day?-1:b.ts-a.ts);});return out;}
+  function showBoxes(){
+    rTitle.textContent='কারণসমূহ';rBoxes.hidden=false;rList.hidden=true;rBoxes.innerHTML='';
+    ['lie','gali','sin'].forEach(function(k){
+      var b=document.createElement('button');b.className='rbox c-'+k;
+      b.innerHTML='<div><b>'+KL[k]+'</b><small>কারণ দেখতে চাপ দিন</small></div><span>'+bn(entriesOf(k).length)+'</span>';
+      b.addEventListener('click',function(){location.hash='reasons-'+k;});
+      rBoxes.appendChild(b);
+    });
+    rBoxes.appendChild(reasonTable());
+  }
+  function reasonTable(){
+    var wrap=document.createElement('div');
+    var h=document.createElement('h2');h.textContent='তারিখ অনুযায়ী কারণের তালিকা';wrap.appendChild(h);
+    var all=[],counts={};
+    ['lie','gali','sin'].forEach(function(k){entriesOf(k).forEach(function(e){e.k=k;all.push(e);counts[e.day]=(counts[e.day]||0)+1;});});
+    if(!all.length){var em=document.createElement('div');em.className='empty';em.textContent='এখনো কোনো কারণ লেখা হয়নি।';wrap.appendChild(em);return wrap;}
+    all.sort(function(a,b){return a.day<b.day?1:(a.day>b.day?-1:b.ts-a.ts);});
+    var box=document.createElement('div');box.className='card wrap rt';box.style.padding='6px 10px';
+    var tb=document.createElement('table');
+    tb.innerHTML='<thead><tr><th>তারিখ</th><th>ধরন</th><th>কারণ</th></tr></thead>';
+    var body=document.createElement('tbody'),last='';
+    all.forEach(function(e){
+      var tr=document.createElement('tr');
+      if(e.day!==last){
+        last=e.day;
+        var d=document.createElement('td');d.rowSpan=counts[e.day];
+        var dt=new Date(e.day+'T12:00:00');
+        var s1=document.createElement('b');s1.textContent=dt.toLocaleDateString('bn-BD',{weekday:'long'});
+        var sm=document.createElement('small');sm.textContent=dt.toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'});
+        d.appendChild(s1);d.appendChild(sm);tr.appendChild(d);
+      }
+      var c2=document.createElement('td');var tg=document.createElement('span');tg.className='tag t-'+e.k;tg.textContent=KL[e.k];c2.appendChild(tg);tr.appendChild(c2);
+      var c3=document.createElement('td');c3.textContent=e.t;
+      if(e.ts){var tm=document.createElement('small');tm.textContent=new Date(e.ts).toLocaleTimeString('bn-BD',{hour:'numeric',minute:'2-digit'});c3.appendChild(tm);}
+      tr.appendChild(c3);body.appendChild(tr);
+    });
+    tb.appendChild(body);box.appendChild(tb);wrap.appendChild(box);
+    return wrap;
+  }
+  function showItems(k){
+    rTitle.textContent=KT[k];rBoxes.hidden=true;rList.hidden=false;rItems.innerHTML='';
+    var es=entriesOf(k);
+    if(!es.length){var em=document.createElement('div');em.className='empty';em.textContent='এখনো কোনো কারণ লেখা হয়নি।';rItems.appendChild(em);return;}
+    es.forEach(function(e){
+      var box=document.createElement('div');box.className='ri';
+      var h=document.createElement('div');h.className='rh';
+      var sm=document.createElement('small');
+      sm.textContent=new Date(e.day+'T12:00:00').toLocaleDateString('bn-BD',{weekday:'short',day:'numeric',month:'long'})+(e.ts?' · '+new Date(e.ts).toLocaleTimeString('bn-BD',{hour:'numeric',minute:'2-digit'}):'');
+      var del=document.createElement('button');del.className='rdel';del.textContent='মুছুন';
+      del.addEventListener('click',function(){var r=store[e.day];if(!r||!Array.isArray(r.nl))return;r.nl.splice(e.i,1);save();showItems(k);});
+      h.appendChild(sm);h.appendChild(del);
+      var p=document.createElement('p');p.textContent=e.t;
+      box.appendChild(h);box.appendChild(p);rItems.appendChild(box);
+    });
+  }
+  function route(){
+    var h=location.hash.replace('#',''),m=/^reasons-(lie|gali|sin)$/.exec(h);
+    if(h==='reasons'){rp.hidden=false;showBoxes();rp.scrollTop=0;}
+    else if(m){rp.hidden=false;showItems(m[1]);rp.scrollTop=0;}
+    else rp.hidden=true;
+  }
+  window.addEventListener('hashchange',route);
+  document.getElementById('showReasons').addEventListener('click',function(){location.hash='reasons';});
+  document.getElementById('rBack').addEventListener('click',function(){location.hash=/^#reasons-/.test(location.hash)?'reasons':'home';});
+  route();
+
+  /* new day at midnight */
+  function checkDay(){
+    var n=new Date();n.setHours(12,0,0,0);
+    if(ds(n)===ds(today))return;
+    var wasToday=ds(cur)===ds(today);
+    today=n;
+    if(wasToday)cur=new Date(today);
+    render();
+  }
+  function scheduleMidnight(){var n=new Date(),m=new Date(n);m.setHours(24,0,0,500);setTimeout(function(){checkDay();scheduleMidnight();},m-n);}
+  scheduleMidnight();
+  setInterval(checkDay,15000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)checkDay();});
+  window.addEventListener('focus',checkDay);
+
+  /* pin lock */
+  var pin=null;try{pin=localStorage.getItem('hisab-pin');}catch(e){}
+  function hp(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return String(h);}
+  var lock=document.getElementById('lock'),lt=document.getElementById('lt'),dots=document.getElementById('dots'),keys=document.getElementById('keys'),lc=document.getElementById('lc');
+  var mode='unlock',buf='',first='',hiddenAt=0;
+  function drawDots(){var s='';for(var i=0;i<4;i++)s+='<i'+(i<buf.length?' class="on"':'')+'></i>';dots.innerHTML=s;}
+  function showLock(m){mode=m;buf='';first='';lock.hidden=false;lc.hidden=(m==='unlock');lt.textContent=(m==='unlock')?'পিন দিন':'নতুন পিন দিন (৪ সংখ্যা)';drawDots();}
+  ['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(function(k){var b=document.createElement('button');if(k===''){b.style.visibility='hidden';b.disabled=true;}else b.textContent=(k==='⌫')?k:bn(k);b.dataset.k=k;keys.appendChild(b);});
+  function done(){
+    if(mode==='unlock'){if(hp(buf)===pin){lock.hidden=true;}else{lt.textContent='ভুল পিন, আবার দিন';}buf='';}
+    else if(mode==='set1'){first=buf;buf='';mode='set2';lt.textContent='আবার একই পিন দিন';}
+    else{if(buf===first){pin=hp(buf);try{localStorage.setItem('hisab-pin',pin);}catch(e){}lock.hidden=true;}else{mode='set1';lt.textContent='মেলেনি, নতুন করে দিন';}buf='';first='';}
+    drawDots();
+  }
+  keys.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled)return;var k=b.dataset.k;if(k==='⌫')buf=buf.slice(0,-1);else if(buf.length<4)buf+=k;drawDots();if(buf.length===4)setTimeout(done,120);});
+  lc.addEventListener('click',function(){lock.hidden=true;});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)hiddenAt=Date.now();else if(pin&&hiddenAt&&Date.now()-hiddenAt>60000&&lock.hidden)showLock('unlock');});
+  function doAct(a){
+    if(a==='pin-set')showLock('set1');
+    else if(a==='pin-off'){pin=null;try{localStorage.removeItem('hisab-pin');}catch(e){}}
+    else if(a==='lock-now'){if(pin)showLock('unlock');}
+  }
+  if(pin)showLock('unlock');
+
+  var root=document.documentElement,mb=document.getElementById("menuBtn"),mn=document.getElementById("menu");
+  function setTheme(t,keep){
+    root.setAttribute("data-theme",t==="dark"?"dark":"light");
+    mn.querySelectorAll("button[data-t]").forEach(function(b){b.setAttribute("aria-checked",b.dataset.t===t?"true":"false");});
+    if(keep){try{localStorage.setItem("hisab-theme",t);}catch(e){}}
+  }
+  var saved="light";try{saved=localStorage.getItem("hisab-theme")||"light";}catch(e){}
+  setTheme(saved,false);
+  mb.addEventListener("click",function(e){e.stopPropagation();mn.hidden=!mn.hidden;mb.setAttribute("aria-expanded",String(!mn.hidden));});
+  ["lie","gali","sin"].forEach(function(k){var w=document.createElement("div");w.className="warn";w.innerHTML="<b>আস্তাগফিরুল্লাহ পাঠ করুন।</b><span>“প্রতিটি প্রাণীকে মৃত্যুর স্বাদ গ্রহণ করতে হবে” — সূরা আল-আনকাবুত ২৯:৫৭</span>";document.querySelector(".c-"+k).appendChild(w);});
+  var TIPS={
+    lie:["মিথ্যা থেকে বিরত থাকুন","মুনাফিকের আলামত তিনটি: কথা বললে মিথ্যা বলে, ওয়াদা করলে ভঙ্গ করে, আমানত রাখলে খিয়ানত করে।","সহীহ বুখারী ৩৩, সহীহ মুসলিম ৫৯"],
+    gali:["জবান সামলান","মুসলিমকে গালি দেওয়া ফাসেকি আর তার সাথে লড়াই করা কুফরী।","সহীহ বুখারী ৪৮, সহীহ মুসলিম ৬৪"],
+    sin:["তওবা করুন","বলুন, হে আমার বান্দারা, যারা নিজেদের ওপর বাড়াবাড়ি করেছো, আল্লাহর রহমত থেকে নিরাশ হয়ো না।","সূরা আয়-যুমার ৩৯:৫৩"]
+  };
+  Object.keys(TIPS).forEach(function(k){var t=TIPS[k],w=document.createElement("div");w.className="tip";w.innerHTML="<b>"+t[0]+"</b><span>“"+t[1]+"” — "+t[2]+"</span>";document.querySelector(".c-"+k).appendChild(w);});
+  var WN={
+    lie:["সতর্ক হোন, সত্য বলার চেষ্টা করুন","হে মুমিনগণ, আল্লাহকে ভয় করো এবং সত্যবাদীদের সাথে থাকো।","সূরা আত-তাওবা ৯:১১৯"],
+    gali:["সতর্ক হোন, জবান সামলান","যে আল্লাহ ও আখিরাতে বিশ্বাস রাখে, সে যেন ভালো কথা বলে অথবা চুপ থাকে।","সহীহ বুখারী ৬০১৮, সহীহ মুসলিম ৪৭"],
+    sin:["সতর্ক হোন, নেক কাজ দিয়ে পুষিয়ে নিন","নিশ্চয়ই সৎকাজ অসৎকাজকে মুছে দেয়।","সূরা হূদ ১১:১১৪"]
+  };
+  Object.keys(WN).forEach(function(k){var t=WN[k],w=document.createElement("div");w.className="wn";w.innerHTML="<b>"+t[0]+"</b><span>“"+t[1]+"” — "+t[2]+"</span>";document.querySelector(".c-"+k).appendChild(w);});
+  var pd=document.createElement("div");pd.className="pride";pd.innerHTML="<b>অহংকার থেকে সাবধান, আল্লাহর শুকরিয়া আদায় করুন</b><span>“যার অন্তরে অণু পরিমাণ অহংকার থাকবে, সে জান্নাতে প্রবেশ করবে না।” — সহীহ মুসলিম ৯১<br>নেক কাজের তাওফিকও আল্লাহরই দান।</span>";pd.innerHTML="<span class='p1'>নেক কাজের তাওফিকও আল্লাহরই দান।</span><span class='p2'><b>অহংকার থেকে সাবধান, আল্লাহর শুকরিয়া আদায় করুন।</b></span><span class='p3'>“যার অন্তরে অণু পরিমাণ অহংকার থাকবে, সে জান্নাতে প্রবেশ করবে না।” — সহীহ মুসলিম ৯১</span>";document.querySelector(".c-good").appendChild(pd);
+  var grid=document.getElementById("grid");
+  function setLayout(l,keep){
+    grid.setAttribute("data-layout",l==="list"?"list":"cards");
+    mn.querySelectorAll("button[data-l]").forEach(function(b){b.setAttribute("aria-checked",b.dataset.l===l?"true":"false");});
+    if(keep){try{localStorage.setItem("hisab-layout",l);}catch(e){}}
+  }
+  var savedL="cards";try{savedL=localStorage.getItem("hisab-layout")||"cards";}catch(e){}
+  setLayout(savedL,false);
+  mn.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.t)setTheme(b.dataset.t,true);else if(b.dataset.l)setLayout(b.dataset.l,true);else if(b.dataset.a)doAct(b.dataset.a);else return;mn.hidden=true;mb.setAttribute("aria-expanded","false");});
+  document.addEventListener("click",function(){mn.hidden=true;mb.setAttribute("aria-expanded","false");});
+  render();
+})();
+</script>
+</body>
+</html>
